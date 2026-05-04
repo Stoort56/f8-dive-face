@@ -144,21 +144,22 @@ class DiveFaceView extends WatchUi.WatchFace {
             _burnInOffsetX = (Math.rand() % 5) - 2;
             _burnInOffsetY = (Math.rand() % 5) - 2;
         }
-        var clipY = (_h * 0.05).toNumber();
-        var clipH = (_h * 0.36).toNumber();
+        var clipY = (_h * 0.04).toNumber();
+        var clipH = (_h * 0.46).toNumber();
         dc.setClip(0, clipY, _w, clipH);
         dc.setColor(COLOR_BG, COLOR_BG);
         dc.clear();
+        drawWatchBattery(dc);
         drawTime(dc);
-        drawSurfaceInterval(dc);
+        drawDiveRow(dc);
         dc.clearClip();
     }
 
     private function drawAll(dc) {
+        drawWatchBattery(dc);
         drawTime(dc);
         drawDate(dc);
-        drawSurfaceInterval(dc);
-        drawNoFly(dc);
+        drawDiveRow(dc);
         drawPressure(dc);
         drawTemps(dc);
         drawSunRiseSet(dc);
@@ -166,7 +167,6 @@ class DiveFaceView extends WatchUi.WatchFace {
             drawBodyBatteryStress(dc);
         }
         drawDiveButton(dc);
-        drawWatchBattery(dc);
     }
 
     private function py(pct) {
@@ -181,7 +181,15 @@ class DiveFaceView extends WatchUi.WatchFace {
     private const LEFT_VC   = Graphics.TEXT_JUSTIFY_LEFT   | Graphics.TEXT_JUSTIFY_VCENTER;
     private const RIGHT_VC  = Graphics.TEXT_JUSTIFY_RIGHT  | Graphics.TEXT_JUSTIFY_VCENTER;
 
+    // Two-column grid X anchors so labels/values across rows line up.
+    // Computed lazily from _w on first use.
+    private function colLeftLabelX()  { return (_w * 0.18).toNumber(); }
+    private function colLeftValueX()  { return (_w * 0.36).toNumber(); }
+    private function colRightLabelX() { return (_w * 0.56).toNumber(); }
+    private function colRightValueX() { return (_w * 0.72).toNumber(); }
+
     // Draw a label+value pair as a single visually-centred block at (cx, cy).
+    // Used for the full-width centred rows (SI / NO FLY / PRES).
     private function drawPair(dc, cx_, cy, label, value, valueColor) {
         var font = Graphics.FONT_XTINY;
         var labelW = dc.getTextWidthInPixels(label, font);
@@ -196,24 +204,49 @@ class DiveFaceView extends WatchUi.WatchFace {
         dc.drawText(leftX + labelW + gap, cy, font, value, LEFT_VC);
     }
 
+    // Draw a row with two label/value columns anchored on the grid so columns
+    // line up vertically across rows. Per-value colour overrides allow rows
+    // like SI / NO FLY to recolour their values (red / green / accent) while
+    // staying on the same anchors as everything else.
+    private function drawTwoColRow(dc, cy, leftLabel, leftValue, rightLabel, rightValue) {
+        drawTwoColRowC(dc, cy, leftLabel, leftValue, COLOR_FG, rightLabel, rightValue, COLOR_FG);
+    }
+
+    private function drawTwoColRowC(dc, cy, leftLabel, leftValue, leftColor,
+                                            rightLabel, rightValue, rightColor) {
+        var font = Graphics.FONT_XTINY;
+        var off = _burnInOffsetX;
+        dc.setColor(_accent, COLOR_BG);
+        dc.drawText(colLeftLabelX()  + off, cy, font, leftLabel,  LEFT_VC);
+        dc.drawText(colRightLabelX() + off, cy, font, rightLabel, LEFT_VC);
+        dc.setColor(leftColor, COLOR_BG);
+        dc.drawText(colLeftValueX()  + off, cy, font, leftValue,  LEFT_VC);
+        dc.setColor(rightColor, COLOR_BG);
+        dc.drawText(colRightValueX() + off, cy, font, rightValue, LEFT_VC);
+    }
+
     private function drawTime(dc) {
         var clock = System.getClockTime();
         var ds = System.getDeviceSettings();
         var hour = clock.hour;
-        var ampm = "";
+        var suffix = "";
         if (!ds.is24Hour) {
-            if (hour == 0) { hour = 12; ampm = "AM"; }
-            else if (hour < 12) { ampm = "AM"; }
-            else if (hour == 12) { ampm = "PM"; }
-            else { hour -= 12; ampm = "PM"; }
-        }
-        if (ampm.length() > 0) {
-            dc.setColor(_accent, COLOR_BG);
-            dc.drawText(cx(), py(0.10), Graphics.FONT_XTINY, ampm, CENTER_VC);
+            if (hour == 0) { hour = 12; suffix = "a"; }
+            else if (hour < 12) { suffix = "a"; }
+            else if (hour == 12) { suffix = "p"; }
+            else { hour -= 12; suffix = "p"; }
         }
         var s = Lang.format("$1$:$2$", [hour.format("%02d"), clock.min.format("%02d")]);
         dc.setColor(COLOR_FG, COLOR_BG);
-        dc.drawText(cx(), py(0.22), Graphics.FONT_NUMBER_HOT, s, CENTER_VC);
+        var ty = py(0.27);
+        dc.drawText(cx(), ty, Graphics.FONT_NUMBER_HOT, s, CENTER_VC);
+        if (suffix.length() > 0) {
+            var w = dc.getTextWidthInPixels(s, Graphics.FONT_NUMBER_HOT);
+            dc.setColor(_accent, COLOR_BG);
+            dc.drawText(cx() + (w / 2) + py(0.005),
+                        ty + py(0.05),
+                        Graphics.FONT_XTINY, suffix, LEFT_VC);
+        }
     }
 
     private function drawDate(dc) {
@@ -225,29 +258,25 @@ class DiveFaceView extends WatchUi.WatchFace {
             info.day_of_week
         ]);
         dc.setColor(_accent, COLOR_BG);
-        dc.drawText(cx(), py(0.37), Graphics.FONT_XTINY, s, CENTER_VC);
+        dc.drawText(cx(), py(0.40), Graphics.FONT_XTINY, s, CENTER_VC);
     }
 
-    private function drawSurfaceInterval(dc) {
+    private function drawDiveRow(dc) {
         var diveEndedAt = Storage.getValue("diveEndedAt");
-        var value = "--:--";
+        var diveType = Storage.getValue("diveType");
+
+        var siValue = "--:--";
         if (diveEndedAt != null) {
             var nowSec = Time.now().value();
             var elapsed = nowSec - diveEndedAt;
             if (elapsed < 0) { elapsed = 0; }
             var hours = elapsed / 3600;
             var mins = (elapsed / 60) % 60;
-            value = Lang.format("$1$:$2$", [hours.format("%02d"), mins.format("%02d")]);
+            siValue = Lang.format("$1$:$2$", [hours.format("%02d"), mins.format("%02d")]);
         }
-        drawPair(dc, cx(), py(0.44), "SI", value, COLOR_FG);
-    }
 
-    private function drawNoFly(dc) {
-        var diveEndedAt = Storage.getValue("diveEndedAt");
-        var diveType = Storage.getValue("diveType");
-        var value = "--:--";
-        var color = _accent;
-
+        var noFlyValue = "--:--";
+        var noFlyColor = _accent;
         if (diveEndedAt != null) {
             var hoursReq;
             if (_noFlyOverride != null && _noFlyOverride > 0) {
@@ -260,19 +289,22 @@ class DiveFaceView extends WatchUi.WatchFace {
                 hoursReq = 24;
             }
             var clearAt = diveEndedAt + (hoursReq * 3600);
-            var nowSec = Time.now().value();
-            var remain = clearAt - nowSec;
+            var nowSec2 = Time.now().value();
+            var remain = clearAt - nowSec2;
             if (remain <= 0) {
-                value = "CLEAR";
-                color = COLOR_SAFE;
+                noFlyValue = "CLEAR";
+                noFlyColor = COLOR_SAFE;
             } else {
                 var h = remain / 3600;
                 var m = (remain / 60) % 60;
-                value = Lang.format("$1$:$2$", [h.format("%02d"), m.format("%02d")]);
-                color = (remain < 7200) ? COLOR_WARN : COLOR_SAFE;
+                noFlyValue = Lang.format("$1$:$2$", [h.format("%02d"), m.format("%02d")]);
+                noFlyColor = (remain < 7200) ? COLOR_WARN : COLOR_SAFE;
             }
         }
-        drawPair(dc, cx(), py(0.51), "NO FLY", value, color);
+
+        var cy = py(0.48);
+        drawPair(dc, cx() - (_w * 0.22).toNumber(), cy, "SI",    siValue,    COLOR_FG);
+        drawPair(dc, cx() + (_w * 0.22).toNumber(), cy, "NOFLY", noFlyValue, noFlyColor);
     }
 
     private function readComplicationNumber(id) {
@@ -368,7 +400,7 @@ class DiveFaceView extends WatchUi.WatchFace {
         } else {
             value = "-- hPa";
         }
-        drawPair(dc, cx(), py(0.58), "PRES", value, COLOR_FG);
+        drawPair(dc, cx(), py(0.55), "PRES", value, COLOR_FG);
     }
 
     private function drawTemps(dc) {
@@ -376,9 +408,7 @@ class DiveFaceView extends WatchUi.WatchFace {
         var air = readComplicationNumber(_airTempId);
         var waterStr = (water != null) ? Lang.format("$1$°", [water.format("%d")]) : "--°";
         var airStr   = (air != null)   ? Lang.format("$1$°", [air.toNumber().format("%d")]) : "--°";
-        var cy = py(0.65);
-        drawPair(dc, cx() - (_w * 0.22).toNumber(), cy, "H2O", waterStr, COLOR_FG);
-        drawPair(dc, cx() + (_w * 0.22).toNumber(), cy, "AIR", airStr, COLOR_FG);
+        drawTwoColRow(dc, py(0.62), "H2O", waterStr, "AIR", airStr);
     }
 
     private function momentToHHMM(m) {
@@ -401,11 +431,7 @@ class DiveFaceView extends WatchUi.WatchFace {
     private function drawSunRiseSet(dc) {
         var sr = readComplicationMoment(_sunriseId);
         var ss = readComplicationMoment(_sunsetId);
-        var srStr = momentToHHMM(sr);
-        var ssStr = momentToHHMM(ss);
-        var cy = py(0.72);
-        drawPair(dc, cx() - (_w * 0.22).toNumber(), cy, "RISE", srStr, COLOR_FG);
-        drawPair(dc, cx() + (_w * 0.22).toNumber(), cy, "SET",  ssStr, COLOR_FG);
+        drawTwoColRow(dc, py(0.69), "RISE", momentToHHMM(sr), "SET", momentToHHMM(ss));
     }
 
     private function drawBodyBatteryStress(dc) {
@@ -413,21 +439,20 @@ class DiveFaceView extends WatchUi.WatchFace {
         var st = readComplicationNumber(_stressId);
         var bbStr = (bb != null) ? Lang.format("$1$%", [bb.toNumber().format("%d")]) : "--%";
         var stStr = (st != null) ? st.toNumber().format("%d") : "--";
-        var cy = py(0.79);
-        drawPair(dc, cx() - (_w * 0.22).toNumber(), cy, "BB",  bbStr, COLOR_FG);
-        drawPair(dc, cx() + (_w * 0.22).toNumber(), cy, "STR", stStr, COLOR_FG);
+        drawTwoColRow(dc, py(0.76), "BB", bbStr, "STR", stStr);
     }
 
     private function drawDiveButton(dc) {
-        var cy = py(0.87);
+        var cy = py(0.86);
         var label = "DIVE ENDED";
         var font = Graphics.FONT_XTINY;
         var textW = dc.getTextWidthInPixels(label, font);
-        var dotR = (_h * 0.011).toNumber();
+        var dotR = (_h * 0.014).toNumber();
         if (dotR < 3) { dotR = 3; }
-        var padX = (_h * 0.022).toNumber();
-        var pillW = dotR * 2 + (_h * 0.012).toNumber() + textW + padX * 2;
-        var pillH = (_h * 0.070).toNumber();
+        var padX = (_h * 0.075).toNumber();
+        var dotGap = (_h * 0.030).toNumber();
+        var pillW = padX + dotR * 2 + dotGap + textW + padX;
+        var pillH = (_h * 0.095).toNumber();
         var pillX = cx() - (pillW / 2);
         var pillY = cy - (pillH / 2);
         _diveButtonRect = [pillX, pillY, pillW, pillH];
@@ -446,28 +471,9 @@ class DiveFaceView extends WatchUi.WatchFace {
     }
 
     private function drawWatchBattery(dc) {
-        var stats = System.getSystemStats();
-        var pct = stats.battery;
+        var pct = System.getSystemStats().battery;
         var pctStr = Lang.format("$1$%", [pct.toNumber().format("%d")]);
-        var cy = py(0.94);
-        var font = Graphics.FONT_XTINY;
-        var pctW = dc.getTextWidthInPixels(pctStr, font);
-        var barW = (_w * 0.28).toNumber();
-        var barH = (_h * 0.020).toNumber();
-        var gap  = (_h * 0.015).toNumber();
-        var totalW = barW + gap + pctW;
-        var bx = cx() - (totalW / 2);
-        var by = cy - (barH / 2);
-
-        dc.setColor(_accent, COLOR_BG);
-        dc.setPenWidth(1);
-        dc.drawRectangle(bx, by, barW, barH);
-        var fillW = ((barW - 2) * pct / 100.0).toNumber();
-        if (fillW < 0) { fillW = 0; }
-        if (fillW > barW - 2) { fillW = barW - 2; }
-        dc.fillRectangle(bx + 1, by + 1, fillW, barH - 2);
-
-        dc.setColor(COLOR_FG, COLOR_BG);
-        dc.drawText(bx + barW + gap, cy, font, pctStr, LEFT_VC);
+        var color = (pct < 15) ? COLOR_WARN : COLOR_FG;
+        drawPair(dc, cx(), py(0.12), "BAT", pctStr, color);
     }
 }
