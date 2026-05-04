@@ -2,15 +2,3 @@ project.manifest = manifest.xml
 
 base.sourcePath = source
 base.resourcePath = resources
-
-fenix8.sourcePath = source
-fenix8.resourcePath = resources
-
-fenix8s.sourcePath = source
-fenix8s.resourcePath = resources
-
-fenix8solar.sourcePath = source
-fenix8solar.resourcePath = resources
-
-fenix8solars.sourcePath = source
-fenix8solars.resourcePath = resources

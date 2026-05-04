@@ -9,14 +9,15 @@
         minApiLevel="5.1.0">
 
         <iq:products>
-            <iq:product id="fenix8"/>
-            <iq:product id="fenix8s"/>
-            <iq:product id="fenix8solar"/>
-            <iq:product id="fenix8solars"/>
+            <iq:product id="fenix843mm"/>
+            <iq:product id="fenix847mm"/>
+            <iq:product id="fenix8pro47mm"/>
+            <iq:product id="fenix8solar47mm"/>
+            <iq:product id="fenix8solar51mm"/>
         </iq:products>
 
         <iq:permissions>
-            <iq:uses-permission id="Complications"/>
+            <iq:uses-permission id="ComplicationSubscriber"/>
         </iq:permissions>
 
         <iq:languages>

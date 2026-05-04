@@ -61,19 +61,7 @@ class DiveTypeMenuDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item) {
         var id = item.getId();
         if (id == :diveWaterTemp) {
-            var current = Storage.getValue("lastWaterTemp");
-            if (current == null) { current = 24; }
-            var picker = new WatchUi.Picker({
-                :title => new WatchUi.Text({
-                    :text => "Water Temp °C",
-                    :font => Graphics.FONT_TINY,
-                    :color => 0xFFFFFF,
-                    :locX => WatchUi.LAYOUT_HALIGN_CENTER,
-                    :locY => WatchUi.LAYOUT_VALIGN_TOP
-                }),
-                :pattern => [new WatchUi.NumberFactory(-2, 35, 1, { :defaultValue => current })]
-            });
-            WatchUi.pushView(picker, new WaterTempPickerDelegate(), WatchUi.SLIDE_LEFT);
+            WatchUi.pushView(new WaterTempMenu(), new WaterTempMenuDelegate(), WatchUi.SLIDE_LEFT);
             return;
         }
         var v = 0;
@@ -90,23 +78,32 @@ class DiveTypeMenuDelegate extends WatchUi.Menu2InputDelegate {
     }
 }
 
-class WaterTempPickerDelegate extends WatchUi.PickerDelegate {
+class WaterTempMenu extends WatchUi.Menu2 {
     function initialize() {
-        PickerDelegate.initialize();
-    }
-
-    function onAccept(values) {
-        if (values != null && values.size() > 0 && values[0] != null) {
-            Storage.setValue("lastWaterTemp", values[0]);
+        Menu2.initialize({:title => "Water Temp °C"});
+        var presets = [-2, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32];
+        for (var i = 0; i < presets.size(); i += 1) {
+            addItem(new WatchUi.MenuItem(
+                Lang.format("$1$°C", [presets[i]]),
+                null,
+                presets[i],
+                null
+            ));
         }
+    }
+}
+
+class WaterTempMenuDelegate extends WatchUi.Menu2InputDelegate {
+    function initialize() {
+        Menu2InputDelegate.initialize();
+    }
+    function onSelect(item) {
+        Storage.setValue("lastWaterTemp", item.getId());
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
         WatchUi.requestUpdate();
-        return true;
     }
-
-    function onCancel() {
+    function onBack() {
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
-        return true;
     }
 }
 

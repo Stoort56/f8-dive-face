@@ -4,8 +4,9 @@ A scuba diver's inter-dive watch face for the Garmin Fenix 8. Designed for use
 on the surface between dives — dark, minimal, functional. No fashion, no heart
 rate display, just the data you need while you off-gas.
 
-Targets: **fenix8, fenix8s, fenix8solar, fenix8solars** (43 / 47 / 51 mm).
-Min Connect IQ API: **5.1.0** (CIQ SDK 8.x).
+Targets (CIQ SDK 9.1.0 device IDs): **fenix843mm, fenix847mm, fenix8pro47mm,
+fenix8solar47mm, fenix8solar51mm**. Min Connect IQ API: **5.1.0**. Built and
+verified against CIQ SDK 9.1.0.
 
 ---
 
@@ -61,22 +62,23 @@ Min Connect IQ API: **5.1.0** (CIQ SDK 8.x).
 One-liner from the repo root (replace device target as needed):
 
 ```bash
-monkeyc -f monkey.jungle -o f8-dive-face.prg -y developer_key.der -d fenix8
+monkeyc -f monkey.jungle -o f8-dive-face.prg -y developer_key.der -d fenix847mm
 ```
 
 Other targets:
 
 ```bash
-monkeyc -f monkey.jungle -o f8-dive-face.prg -y developer_key.der -d fenix8s
-monkeyc -f monkey.jungle -o f8-dive-face.prg -y developer_key.der -d fenix8solar
-monkeyc -f monkey.jungle -o f8-dive-face.prg -y developer_key.der -d fenix8solars
+monkeyc -f monkey.jungle -o f8-dive-face.prg -y developer_key.der -d fenix843mm
+monkeyc -f monkey.jungle -o f8-dive-face.prg -y developer_key.der -d fenix8pro47mm
+monkeyc -f monkey.jungle -o f8-dive-face.prg -y developer_key.der -d fenix8solar47mm
+monkeyc -f monkey.jungle -o f8-dive-face.prg -y developer_key.der -d fenix8solar51mm
 ```
 
 To run in the simulator:
 
 ```bash
 connectiq        # launches the simulator
-monkeydo f8-dive-face.prg fenix8
+monkeydo f8-dive-face.prg fenix847mm
 ```
 
 ---
@@ -153,11 +155,9 @@ f8-dive-face/
 ├── source/
 │   ├── DiveFaceApp.mc         Application entry, settings boot
 │   ├── DiveFaceView.mc        all rendering, complications, scaling
-│   ├── DiveFaceDelegate.mc    tap/long-press, dive-type & settings menus
-│   └── DiveFaceBackground.mc  background drawable
+│   └── DiveFaceDelegate.mc    tap, dive-type, water-temp & settings menus
 ├── resources/
-│   ├── resources.xml          strings + colours
-│   ├── layouts/layout.xml     background layer
+│   ├── resources.xml          string resources
 │   └── drawables/
 │       ├── drawables.xml
 │       └── launcher_icon.png  40x40 launcher icon

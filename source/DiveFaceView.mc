@@ -83,7 +83,7 @@ class DiveFaceView extends WatchUi.WatchFace {
         }
     }
 
-    function onComplicationUpdate(id) {
+    function onComplicationUpdate(id as Complications.Id) as Void {
         if (id != null && id.equals(_slpId)) {
             updatePressureBuffer();
         }
