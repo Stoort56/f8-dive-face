@@ -1,5 +1,9 @@
 # Connect IQ build artifacts
 bin/
+build/
+gen/
+external-mir/
+internal-mir/
 *.prg
 *.prg.debug.xml
 *.iq

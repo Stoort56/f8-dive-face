@@ -146,6 +146,24 @@ prohibit dive-related apps in the public store. Sideload only.
 
 ---
 
+## Simulator screenshots
+
+Verified renders from CIQ Simulator 6.0.0 (SDK 9.1.0):
+
+| Device           | Resolution | Screenshot |
+| ---------------- | ---------- | ---------- |
+| fenix843mm       | 390×390    | ![43mm](docs/screenshots/fenix843mm.png) |
+| fenix847mm       | 416×416    | ![47mm](docs/screenshots/fenix847mm.png) |
+| fenix8pro47mm    | 416×416    | ![pro47mm](docs/screenshots/fenix8pro47mm.png) |
+| fenix8solar47mm  | 260×260    | ![solar47mm](docs/screenshots/fenix8solar47mm.png) |
+| fenix8solar51mm  | 280×280    | ![solar51mm](docs/screenshots/fenix8solar51mm.png) |
+
+(Pressure / sunrise / sunset / temperature values shown above are
+randomised mock data from the simulator's complication stubs, not real
+readings.)
+
+---
+
 ## File layout
 
 ```
