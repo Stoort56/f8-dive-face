@@ -181,6 +181,21 @@ class DiveFaceView extends WatchUi.WatchFace {
     private const LEFT_VC   = Graphics.TEXT_JUSTIFY_LEFT   | Graphics.TEXT_JUSTIFY_VCENTER;
     private const RIGHT_VC  = Graphics.TEXT_JUSTIFY_RIGHT  | Graphics.TEXT_JUSTIFY_VCENTER;
 
+    // Draw a label+value pair as a single visually-centred block at (cx, cy).
+    private function drawPair(dc, cx_, cy, label, value, valueColor) {
+        var font = Graphics.FONT_XTINY;
+        var labelW = dc.getTextWidthInPixels(label, font);
+        var valueW = dc.getTextWidthInPixels(value, font);
+        var gap    = (_h * 0.012).toNumber();
+        if (gap < 4) { gap = 4; }
+        var totalW = labelW + gap + valueW;
+        var leftX  = cx_ - (totalW / 2);
+        dc.setColor(_accent, COLOR_BG);
+        dc.drawText(leftX, cy, font, label, LEFT_VC);
+        dc.setColor(valueColor, COLOR_BG);
+        dc.drawText(leftX + labelW + gap, cy, font, value, LEFT_VC);
+    }
+
     private function drawTime(dc) {
         var clock = System.getClockTime();
         var ds = System.getDeviceSettings();
@@ -192,16 +207,13 @@ class DiveFaceView extends WatchUi.WatchFace {
             else if (hour == 12) { ampm = "PM"; }
             else { hour -= 12; ampm = "PM"; }
         }
-        var s = Lang.format("$1$:$2$", [hour.format("%02d"), clock.min.format("%02d")]);
-        var cy = py(0.20);
-        dc.setColor(COLOR_FG, COLOR_BG);
-        dc.drawText(cx(), cy, Graphics.FONT_NUMBER_HOT, s, CENTER_VC);
         if (ampm.length() > 0) {
-            var w = dc.getTextWidthInPixels(s, Graphics.FONT_NUMBER_HOT);
             dc.setColor(_accent, COLOR_BG);
-            dc.drawText(cx() + (w / 2) + py(0.015), cy + py(0.04),
-                        Graphics.FONT_TINY, ampm, LEFT_VC);
+            dc.drawText(cx(), py(0.10), Graphics.FONT_XTINY, ampm, CENTER_VC);
         }
+        var s = Lang.format("$1$:$2$", [hour.format("%02d"), clock.min.format("%02d")]);
+        dc.setColor(COLOR_FG, COLOR_BG);
+        dc.drawText(cx(), py(0.22), Graphics.FONT_NUMBER_HOT, s, CENTER_VC);
     }
 
     private function drawDate(dc) {
@@ -213,7 +225,7 @@ class DiveFaceView extends WatchUi.WatchFace {
             info.day_of_week
         ]);
         dc.setColor(_accent, COLOR_BG);
-        dc.drawText(cx(), py(0.36), Graphics.FONT_XTINY, s, CENTER_VC);
+        dc.drawText(cx(), py(0.37), Graphics.FONT_XTINY, s, CENTER_VC);
     }
 
     private function drawSurfaceInterval(dc) {
@@ -227,11 +239,7 @@ class DiveFaceView extends WatchUi.WatchFace {
             var mins = (elapsed / 60) % 60;
             value = Lang.format("$1$:$2$", [hours.format("%02d"), mins.format("%02d")]);
         }
-        var cy = py(0.43);
-        dc.setColor(_accent, COLOR_BG);
-        dc.drawText(cx() - py(0.02), cy, Graphics.FONT_XTINY, "SI", RIGHT_VC);
-        dc.setColor(COLOR_FG, COLOR_BG);
-        dc.drawText(cx() + py(0.02), cy, Graphics.FONT_XTINY, value, LEFT_VC);
+        drawPair(dc, cx(), py(0.44), "SI", value, COLOR_FG);
     }
 
     private function drawNoFly(dc) {
@@ -264,12 +272,7 @@ class DiveFaceView extends WatchUi.WatchFace {
                 color = (remain < 7200) ? COLOR_WARN : COLOR_SAFE;
             }
         }
-
-        var cy = py(0.49);
-        dc.setColor(_accent, COLOR_BG);
-        dc.drawText(cx() - py(0.02), cy, Graphics.FONT_XTINY, "NO FLY", RIGHT_VC);
-        dc.setColor(color, COLOR_BG);
-        dc.drawText(cx() + py(0.02), cy, Graphics.FONT_XTINY, value, LEFT_VC);
+        drawPair(dc, cx(), py(0.51), "NO FLY", value, color);
     }
 
     private function readComplicationNumber(id) {
@@ -361,15 +364,11 @@ class DiveFaceView extends WatchUi.WatchFace {
             // Complication returns Pa; convert to hPa.
             var hpaF = slp.toFloat() / 100.0;
             var trend = pressureTrend(hpaF);
-            value = Lang.format("$1$ $2$", [hpaF.toNumber().format("%d"), trend]);
+            value = Lang.format("$1$ hPa $2$", [hpaF.toNumber().format("%d"), trend]);
         } else {
-            value = "--";
+            value = "-- hPa";
         }
-        var cy = py(0.55);
-        dc.setColor(_accent, COLOR_BG);
-        dc.drawText(cx() - py(0.02), cy, Graphics.FONT_XTINY, "hPa", RIGHT_VC);
-        dc.setColor(COLOR_FG, COLOR_BG);
-        dc.drawText(cx() + py(0.02), cy, Graphics.FONT_XTINY, value, LEFT_VC);
+        drawPair(dc, cx(), py(0.58), "PRES", value, COLOR_FG);
     }
 
     private function drawTemps(dc) {
@@ -377,15 +376,9 @@ class DiveFaceView extends WatchUi.WatchFace {
         var air = readComplicationNumber(_airTempId);
         var waterStr = (water != null) ? Lang.format("$1$°", [water.format("%d")]) : "--°";
         var airStr   = (air != null)   ? Lang.format("$1$°", [air.toNumber().format("%d")]) : "--°";
-        var cy = py(0.61);
-        dc.setColor(_accent, COLOR_BG);
-        dc.drawText(cx() - py(0.18), cy, Graphics.FONT_XTINY, "H2O", RIGHT_VC);
-        dc.setColor(COLOR_FG, COLOR_BG);
-        dc.drawText(cx() - py(0.16), cy, Graphics.FONT_XTINY, waterStr, LEFT_VC);
-        dc.setColor(_accent, COLOR_BG);
-        dc.drawText(cx() + py(0.04), cy, Graphics.FONT_XTINY, "AIR", RIGHT_VC);
-        dc.setColor(COLOR_FG, COLOR_BG);
-        dc.drawText(cx() + py(0.06), cy, Graphics.FONT_XTINY, airStr, LEFT_VC);
+        var cy = py(0.65);
+        drawPair(dc, cx() - (_w * 0.22).toNumber(), cy, "H2O", waterStr, COLOR_FG);
+        drawPair(dc, cx() + (_w * 0.22).toNumber(), cy, "AIR", airStr, COLOR_FG);
     }
 
     private function momentToHHMM(m) {
@@ -410,15 +403,9 @@ class DiveFaceView extends WatchUi.WatchFace {
         var ss = readComplicationMoment(_sunsetId);
         var srStr = momentToHHMM(sr);
         var ssStr = momentToHHMM(ss);
-        var cy = py(0.67);
-        dc.setColor(_accent, COLOR_BG);
-        dc.drawText(cx() - py(0.18), cy, Graphics.FONT_XTINY, "RISE", RIGHT_VC);
-        dc.setColor(COLOR_FG, COLOR_BG);
-        dc.drawText(cx() - py(0.16), cy, Graphics.FONT_XTINY, srStr, LEFT_VC);
-        dc.setColor(_accent, COLOR_BG);
-        dc.drawText(cx() + py(0.04), cy, Graphics.FONT_XTINY, "SET", RIGHT_VC);
-        dc.setColor(COLOR_FG, COLOR_BG);
-        dc.drawText(cx() + py(0.06), cy, Graphics.FONT_XTINY, ssStr, LEFT_VC);
+        var cy = py(0.72);
+        drawPair(dc, cx() - (_w * 0.22).toNumber(), cy, "RISE", srStr, COLOR_FG);
+        drawPair(dc, cx() + (_w * 0.22).toNumber(), cy, "SET",  ssStr, COLOR_FG);
     }
 
     private function drawBodyBatteryStress(dc) {
@@ -426,35 +413,32 @@ class DiveFaceView extends WatchUi.WatchFace {
         var st = readComplicationNumber(_stressId);
         var bbStr = (bb != null) ? Lang.format("$1$%", [bb.toNumber().format("%d")]) : "--%";
         var stStr = (st != null) ? st.toNumber().format("%d") : "--";
-        var cy = py(0.73);
-        dc.setColor(_accent, COLOR_BG);
-        dc.drawText(cx() - py(0.18), cy, Graphics.FONT_XTINY, "BB", RIGHT_VC);
-        dc.setColor(COLOR_FG, COLOR_BG);
-        dc.drawText(cx() - py(0.16), cy, Graphics.FONT_XTINY, bbStr, LEFT_VC);
-        dc.setColor(_accent, COLOR_BG);
-        dc.drawText(cx() + py(0.04), cy, Graphics.FONT_XTINY, "STR", RIGHT_VC);
-        dc.setColor(COLOR_FG, COLOR_BG);
-        dc.drawText(cx() + py(0.06), cy, Graphics.FONT_XTINY, stStr, LEFT_VC);
+        var cy = py(0.79);
+        drawPair(dc, cx() - (_w * 0.22).toNumber(), cy, "BB",  bbStr, COLOR_FG);
+        drawPair(dc, cx() + (_w * 0.22).toNumber(), cy, "STR", stStr, COLOR_FG);
     }
 
     private function drawDiveButton(dc) {
-        var cy = py(0.83);
+        var cy = py(0.87);
         var label = "DIVE ENDED";
-        var w = (_w * 0.50).toNumber();
-        var h = (_h * 0.065).toNumber();
-        var bx = cx() - (w / 2);
-        var by = cy - (h / 2);
-        _diveButtonRect = [bx, by, w, h];
+        var font = Graphics.FONT_XTINY;
+        var textW = dc.getTextWidthInPixels(label, font);
+        var dotR = (_h * 0.011).toNumber();
+        if (dotR < 3) { dotR = 3; }
+        var padX = (_h * 0.022).toNumber();
+        var pillW = dotR * 2 + (_h * 0.012).toNumber() + textW + padX * 2;
+        var pillH = (_h * 0.070).toNumber();
+        var pillX = cx() - (pillW / 2);
+        var pillY = cy - (pillH / 2);
+        _diveButtonRect = [pillX, pillY, pillW, pillH];
 
         dc.setColor(_accent, COLOR_BG);
         dc.setPenWidth(2);
-        dc.drawRoundedRectangle(bx, by, w, h, h / 2);
+        dc.drawRoundedRectangle(pillX, pillY, pillW, pillH, pillH / 2);
 
-        var textW = dc.getTextWidthInPixels(label, Graphics.FONT_XTINY);
-        var dotR = (_h * 0.012).toNumber();
-        var dotX = cx() - (textW / 2) - dotR - py(0.01);
+        var dotX = pillX + padX + dotR;
         dc.fillCircle(dotX, cy, dotR);
-        dc.drawText(cx() + dotR, cy, Graphics.FONT_XTINY, label, CENTER_VC);
+        dc.drawText(pillX + pillW - padX, cy, font, label, RIGHT_VC);
     }
 
     function getDiveButtonRect() {
@@ -464,21 +448,26 @@ class DiveFaceView extends WatchUi.WatchFace {
     private function drawWatchBattery(dc) {
         var stats = System.getSystemStats();
         var pct = stats.battery;
-        var cy = py(0.92);
-        var barW = (_w * 0.30).toNumber();
-        var barH = (_h * 0.022).toNumber();
-        var bx = cx() - (barW / 2) - py(0.05);
+        var pctStr = Lang.format("$1$%", [pct.toNumber().format("%d")]);
+        var cy = py(0.94);
+        var font = Graphics.FONT_XTINY;
+        var pctW = dc.getTextWidthInPixels(pctStr, font);
+        var barW = (_w * 0.28).toNumber();
+        var barH = (_h * 0.020).toNumber();
+        var gap  = (_h * 0.015).toNumber();
+        var totalW = barW + gap + pctW;
+        var bx = cx() - (totalW / 2);
         var by = cy - (barH / 2);
 
         dc.setColor(_accent, COLOR_BG);
+        dc.setPenWidth(1);
         dc.drawRectangle(bx, by, barW, barH);
         var fillW = ((barW - 2) * pct / 100.0).toNumber();
         if (fillW < 0) { fillW = 0; }
         if (fillW > barW - 2) { fillW = barW - 2; }
         dc.fillRectangle(bx + 1, by + 1, fillW, barH - 2);
 
-        var pctStr = Lang.format("$1$%", [pct.toNumber().format("%d")]);
         dc.setColor(COLOR_FG, COLOR_BG);
-        dc.drawText(bx + barW + py(0.015), cy, Graphics.FONT_XTINY, pctStr, LEFT_VC);
+        dc.drawText(bx + barW + gap, cy, font, pctStr, LEFT_VC);
     }
 }
