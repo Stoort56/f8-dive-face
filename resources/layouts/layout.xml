@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<!--
+    The Dive Face renders entirely from code in DiveFaceView so it can scale
+    to all Fenix 8 sizes (390/416/454 px) using a single computed scale factor
+    based on screenWidth. This file only defines the background drawable layer
+    so the resource compiler emits the standard layout artifacts.
+-->
+<layout id="WatchFace">
+    <drawable-list>
+        <drawable id="DiveFaceBackground" />
+    </drawable-list>
+</layout>

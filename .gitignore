@@ -1,0 +1,31 @@
+# Connect IQ build artifacts
+bin/
+*.prg
+*.prg.debug.xml
+*.iq
+
+# Developer key — NEVER commit
+*.der
+developer_key*
+
+# Claude Code local settings
+.claude/
+
+# IDE
+.settings/
+.project
+.classpath
+.metadata/
+.vscode/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs / temp
+*.log
+*.tmp
+*.swp
+*~

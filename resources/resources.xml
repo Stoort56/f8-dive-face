@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<resources>
+    <strings>
+        <string id="AppName">Dive Face</string>
+        <string id="DiveTypeTitle">Dive Type</string>
+        <string id="DiveTypeSingle">Single</string>
+        <string id="DiveTypeRepetitive">Repetitive</string>
+        <string id="DiveTypeDeco">Deco</string>
+        <string id="LabelSI">SI</string>
+        <string id="LabelNoFly">NO FLY</string>
+        <string id="LabelPressure">PRESSURE</string>
+        <string id="LabelWater">WATER</string>
+        <string id="LabelAir">AIR</string>
+        <string id="LabelSunrise">SUNRISE</string>
+        <string id="LabelSunset">SUNSET</string>
+        <string id="LabelBodyBat">BODY BAT</string>
+        <string id="LabelStress">STRESS</string>
+        <string id="ButtonDiveEnded">DIVE ENDED</string>
+        <string id="LabelClear">CLEAR</string>
+    </strings>
+
+    <colors>
+        <color id="ColorBackground">#000000</color>
+        <color id="ColorForeground">#FFFFFF</color>
+        <color id="ColorAccent">#9B59B6</color>
+        <color id="ColorWarn">#FF3B30</color>
+        <color id="ColorSafe">#2ECC71</color>
+    </colors>
+
+</resources>

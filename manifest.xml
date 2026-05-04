@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
+    <iq:application
+        id="c4a7e2f1-8d39-4b6a-9e51-2f7c8a1b3d4e"
+        type="watchface"
+        name="@Strings.AppName"
+        entry="DiveFaceApp"
+        launcherIcon="@Drawables.LauncherIcon"
+        minApiLevel="5.1.0">
+
+        <iq:products>
+            <iq:product id="fenix8"/>
+            <iq:product id="fenix8s"/>
+            <iq:product id="fenix8solar"/>
+            <iq:product id="fenix8solars"/>
+        </iq:products>
+
+        <iq:permissions>
+            <iq:uses-permission id="Complications"/>
+        </iq:permissions>
+
+        <iq:languages>
+            <iq:language>eng</iq:language>
+        </iq:languages>
+
+        <iq:barrels/>
+    </iq:application>
+</iq:manifest>
